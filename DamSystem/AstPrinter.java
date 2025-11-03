@@ -92,6 +92,11 @@ class AstPrinter implements Expr.Visitor<String> {
   public String visitVariableExpr(Expr.Variable expr) {
     return expr.name.lexeme;
   }
+  @Override
+  public String visitLogicalExpr(Expr.Logical expr) {
+    return parenthesize(expr.operator.lexeme, expr.left, expr.right);
+  }
+  
 
   private String parenthesize(String name, Expr... exprs) {
     StringBuilder builder = new StringBuilder();
@@ -106,7 +111,7 @@ class AstPrinter implements Expr.Visitor<String> {
     return builder.toString();
   }
 
-  // Note: Assuming "parenthesize2" doesn't exist yet; it handles mixed Expr and non-Expr parts.
+  
   private String parenthesize2(String name, Object... parts) {
     StringBuilder builder = new StringBuilder();
 

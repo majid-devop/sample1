@@ -12,23 +12,26 @@ public class GenerateAst {
       System.exit(64);
     }
     String outputDir = args[0];
-    
-    defineAst(outputDir, "Expr", Arrays.asList(
-      "Assign   : Token name, Expr value",
-      "Binary   : Expr left, Token operator, Expr right",
-      "Grouping : Expr expression",
-      "Literal  : Object value",      
-      "Flow     : Object mean, Object variance, Object magnitude",
-      "Unary    : Token operator, Expr right",
-      "Variable : Token name"
-    ));
 
-     defineAst(outputDir, "Stmt", Arrays.asList(
-       "Block      : List<Stmt> statements",
-      "Expression : Expr expression",
-      "Print      : Expr expression",
-      "Var        : Token name, Expr initializer"
-    ));
+    defineAst(outputDir, "Expr", Arrays.asList(
+        "Assign   : Token name, Expr value",
+        "Binary   : Expr left, Token operator, Expr right",
+        "Grouping : Expr expression",
+        "Literal  : Object value",
+        "Logical  : Expr left, Token operator, Expr right",
+        "Flow     : Object mean, Object variance, Object magnitude",
+        "Unary    : Token operator, Expr right",
+        "Variable : Token name"));
+
+    defineAst(outputDir, "Stmt", Arrays.asList(
+        "Block      : List<Stmt> statements",
+        "Expression : Expr expression",
+        "If         : Expr condition, Stmt thenBranch," +
+            " Stmt elseBranch",
+        "Print      : Expr expression",
+        "Var        : Token name, Expr initializer",
+        "While      : Expr condition, Stmt body"
+        ));
 
   }
 
@@ -43,20 +46,20 @@ public class GenerateAst {
     writer.println("import java.util.List;");
     writer.println();
     writer.println("abstract class " + baseName + " {");
-    
+
     defineVisitor(writer, baseName, types);
 
     // The AST classes.
     for (String type : types) {
       String className = type.split(":")[0].trim();
-      String fields = type.split(":")[1].trim(); 
+      String fields = type.split(":")[1].trim();
       defineType(writer, baseName, className, fields);
     }
-    
+
     // The base accept() method.
     writer.println();
     writer.println("  abstract <R> R accept(Visitor<R> visitor);");
-    
+
     writer.println("}");
     writer.close();
   }
@@ -86,7 +89,7 @@ public class GenerateAst {
     writer.println("      return visitor.visit" +
         className + baseName + "(this);");
     writer.println("    }");
-    
+
     // Fields.
     writer.println();
     for (String field : fields) {
